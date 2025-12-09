@@ -3,21 +3,31 @@
 PYTHON ?= python3
 BACKEND_DIR := backend
 FRONTEND_DIR := frontend
+VENV_DIR := .venv
+VENV_BIN := $(VENV_DIR)/bin
 
 install: backend-install frontend-install
 	@echo "✓ Backend and frontend dependencies installed."
 
 backend-install:
-	@if command -v uv >/dev/null 2>&1; then \
-		echo "Using uv for backend deps"; \
-		uv venv; \
-		. .venv/bin/activate; \
-		uv pip install -e $(BACKEND_DIR)[dev]; \
+	@# Create venv only if missing, then install with uv if present, else pip.
+	@if [ ! -d $(VENV_DIR) ]; then \
+		if command -v uv >/dev/null 2>&1; then \
+			echo "Creating venv with uv"; \
+			uv venv; \
+		else \
+			echo "Creating venv with $(PYTHON) -m venv"; \
+			$(PYTHON) -m venv $(VENV_DIR); \
+		fi; \
 	else \
-		echo "Using pip for backend deps"; \
-		$(PYTHON) -m venv .venv; \
-		. .venv/bin/activate; \
-		pip install -e $(BACKEND_DIR)[dev]; \
+		echo "Reusing existing virtualenv $(VENV_DIR)"; \
+	fi; \
+	if command -v uv >/dev/null 2>&1; then \
+		echo "Installing backend deps with uv"; \
+		. $(VENV_BIN)/activate && uv pip install -e $(BACKEND_DIR)[dev]; \
+	else \
+		echo "Installing backend deps with pip"; \
+		. $(VENV_BIN)/activate && pip install -e $(BACKEND_DIR)[dev]; \
 	fi
 
 frontend-install:

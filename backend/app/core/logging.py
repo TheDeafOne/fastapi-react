@@ -6,7 +6,8 @@ LOGGING_CONFIG = {
     "disable_existing_loggers": False,
     "formatters": {
         "default": {
-            "format": "%(levelprefix)s %(asctime)s - %(name)s - %(message)s",
+            # Avoid uvicorn-specific %(levelprefix)s so tests and non-uvicorn contexts work.
+            "format": "%(levelname)s %(asctime)s - %(name)s - %(message)s",
             "datefmt": "%Y-%m-%d %H:%M:%S",
         }
     },
@@ -19,11 +20,19 @@ LOGGING_CONFIG = {
     },
     "loggers": {
         "uvicorn": {"handlers": ["default"], "level": "INFO"},
+        "uvicorn.error": {"handlers": ["default"], "level": "INFO", "propagate": False},
+        "uvicorn.access": {"handlers": ["default"], "level": "INFO", "propagate": False},
         "app": {"handlers": ["default"], "level": "INFO"},
     },
 }
 
+_configured = False
+
 
 def configure_logging() -> None:
-    """Apply the logging configuration when the app boots."""
+    """Apply logging config once to avoid noisy shutdown stacks on Windows/pytest."""
+    global _configured
+    if _configured:
+        return
     logging.config.dictConfig(LOGGING_CONFIG)
+    _configured = True
