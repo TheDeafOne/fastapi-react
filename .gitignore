@@ -1,0 +1,24 @@
+# ignore codex dir which is necessary for the mcp codex workaround
+.codex/
+node_modules/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+
+# Node
+frontend/node_modules/
+frontend/.vite/
+frontend/dist/
+
+# Env
+.env
+
+# Editor
+.DS_Store
+.vscode/
+.idea/

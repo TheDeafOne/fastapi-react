@@ -1,0 +1,12 @@
+{
+  "name": "fastapi-react-template",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "backend:dev": "uvicorn app.main:app --reload --app-dir backend",
+    "backend:test": "pytest backend/app/tests",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "format": "echo \"add formatter commands here (ruff/black/prettier)\""
+  }
+}
